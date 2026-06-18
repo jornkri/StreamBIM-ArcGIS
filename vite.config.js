@@ -1,26 +1,57 @@
 import { defineConfig } from 'vite';
-import { createRequire } from 'module';
+
+// Inline Vite-plugin: konverterer streambim-widget-api/src/index.js fra
+// blandet ESM+CJS til ren ESM. Kilden bruker `import ... from 'penpal'`
+// (ESM) øverst og `module.exports = definition()` (CJS) på slutten —
+// @rollup/plugin-commonjs håndterer ikke dette mixed-tilfellet riktig
+// (exportMode='none' for ESM-filer). Pluginen erstatter den siste
+// `module.exports = ...`-setningen med `export default ...`.
+function streambimEsmPlugin() {
+  const targetId = 'streambim-widget-api/src/index.js';
+  return {
+    name: 'streambim-esm',
+    transform(code, id) {
+      if (!id.includes('streambim-widget-api') || !id.includes('src/index.js')) return null;
+      // Erstatt `!function(root, name, definition) { ... }(window, 'StreamBIM', function() {...})`
+      // med en default-eksport. Enklere tilnærming: erstatt module.exports-mønsteret.
+      if (!code.includes('module.exports')) return null;
+      // Erstatt CJS-eksportmønsteret med en ESM default-eksport.
+      // Mønsteret: !function(root, name, definition){ ... }(window, 'StreamBIM', function(){ ... })
+      // Vi wrapper hele UMD-kroppen til å returnere verdien som default-eksport.
+      const transformed = code
+        // Erstatt UMD-wrapperen: `!function (root, name, definition) { if (typeof module != 'undefined' && module.exports) module.exports = definition() ...}(window, 'StreamBIM', function () {`
+        // med en enkel ESM default-eksport av definition()-returverdien.
+        .replace(
+          /^!function\s*\(root,\s*name,\s*definition\)\s*\{[\s\S]*?\}\(window,\s*'StreamBIM',\s*function\s*\(\)\s*\{/m,
+          'export default (function () {'
+        )
+        // Avslutt: `  }\n);\n` → `})();\n`
+        .replace(/^\s*\}\n\);\s*$/m, '})();\n');
+      return { code: transformed, map: null };
+    },
+  };
+}
 
 export default defineConfig({
   server: {
     port: 5173,
     open: true,
   },
-  build: {
-    target: 'es2022', // es2022+ kreves for top-level await (brukt i main.js)
-    rollupOptions: {
-      // streambim-widget-api er en UMD/CJS-pakke (ingen ES-modul-eksport).
-      // Vi behandler den som ekstern og mapper default-importen til window.StreamBIM
-      // som IIFE-bundelen setter ved innlasting via <script>-tag i index.html.
-      external: ['streambim-widget-api'],
-      output: {
-        globals: {
-          'streambim-widget-api': 'StreamBIM',
-        },
-      },
+  resolve: {
+    alias: {
+      // Bruk kilden fremfor IIFE-dist-bundelen: src/index.js er UMD-wrapper med
+      // ESM-import øverst og module.exports nederst (blandet ESM + CJS).
+      // streambimEsmPlugin (over) konverterer kilden til ren ESM ved build-tid.
+      'streambim-widget-api': 'streambim-widget-api/src/index.js',
     },
   },
-  optimizeDeps: {
-    include: ['streambim-widget-api'],
+  build: {
+    target: 'es2022', // es2022+ kreves for top-level await (brukt i main.js)
+    commonjsOptions: {
+      // Kilden blander ESM-import og module.exports — aktiver transformering
+      // slik at @rollup/plugin-commonjs prosesserer denne filen.
+      transformMixedEsModules: true,
+    },
   },
+  plugins: [streambimEsmPlugin()],
 });
