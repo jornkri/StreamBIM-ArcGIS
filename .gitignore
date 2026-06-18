@@ -17,6 +17,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Python (pipeline/)
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
 # Editor / OS
 .vscode/*
 !.vscode/extensions.json
