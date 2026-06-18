@@ -8,6 +8,7 @@ Følger IfcMapConversion:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from shapely.geometry import Polygon, MultiPolygon
@@ -51,3 +52,49 @@ def apply(mc: MapConversion, geom: BaseGeometry) -> BaseGeometry:
         ]
         return Polygon(shell, holes)
     raise TypeError(f"apply støtter kun Polygon/MultiPolygon, fikk {type(geom).__name__}")
+
+
+def parse_epsg(crs_name: str | None) -> int | None:
+    """Hent numerisk EPSG-kode fra et CRS-navn (f.eks. 'EPSG:25833')."""
+    if not crs_name:
+        return None
+    match = re.search(r"EPSG:+(\d+)", crs_name)
+    return int(match.group(1)) if match else None
+
+
+def from_ifc(ifc_file) -> MapConversion | None:
+    """Les første IfcMapConversion fra en åpnet ifcopenshell-fil.
+
+    Returnerer None hvis modellen mangler IfcMapConversion.
+    """
+    conversions = ifc_file.by_type("IfcMapConversion")
+    if not conversions:
+        return None
+    mc = conversions[0]
+    target = getattr(mc, "TargetCRS", None)
+    epsg = parse_epsg(getattr(target, "Name", None)) if target is not None else None
+    return MapConversion(
+        eastings=mc.Eastings,
+        northings=mc.Northings,
+        orthogonal_height=mc.OrthogonalHeight if mc.OrthogonalHeight is not None else 0.0,
+        x_axis_abscissa=mc.XAxisAbscissa if mc.XAxisAbscissa is not None else 1.0,
+        x_axis_ordinate=mc.XAxisOrdinate if mc.XAxisOrdinate is not None else 0.0,
+        scale=mc.Scale if mc.Scale is not None else 1.0,
+        epsg=epsg,
+    )
+
+
+def resolve(ifc_file, manual: MapConversion | None = None) -> MapConversion:
+    """Velg georeferering: IFC-deteksjon først, så manuelle parametre.
+
+    Gjetter aldri — feiler tydelig hvis ingen kilde finnes.
+    """
+    detected = from_ifc(ifc_file)
+    if detected is not None:
+        return detected
+    if manual is not None:
+        return manual
+    raise ValueError(
+        "Fant ingen georeferering: verken IfcMapConversion i modellen eller "
+        "manuelle parametre (--e0/--n0 ...) ble oppgitt."
+    )
