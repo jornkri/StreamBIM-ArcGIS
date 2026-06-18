@@ -22,7 +22,15 @@ python -m bim2gis.cli model.ifc --publish --title "BIM Bygg A" --profile min_ago
 ```
 
 ## CRS
-Default EPSG:25833 (UTM33). Settes med `--crs`. Z bæres som attributt (NN2000).
+Default EPSG:25833 (UTM33). Z bæres som attributt (NN2000).
+
+Presedens for horisontal CRS (høyest først):
+1. **Detektert `IfcMapConversion`-EPSG** — IFC-ens egen deklarerte CRS er autoritativ.
+2. **Manuell `--crs`** — fallback, og brukes for manuell georeferering (`--e0/--n0/...`).
+3. **25833** — default når ingen av delene finnes.
+
+Det betyr at `--crs` ikke overstyrer en CRS som er detektert fra IFC-en; flagget
+virker når georefereringen settes manuelt eller når IFC-en mangler egen EPSG.
 
 ## Test
 ```bash
