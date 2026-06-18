@@ -31,11 +31,15 @@ export async function createMap(config) {
 
   // Bygg guid→graphic-indeks når laget er ferdig lastet.
   let index = new Map();
-  async function refreshIndex() {
+  async function buildInitialIndex() {
+    // ADVARSEL: For ekte FeatureLayer må queryFeatures() kalles med eksplisitt
+    // where: '1=1', outFields: [config.guidField], og paginering/extent-håndtering.
+    // Default query kan returnere bare synligt omfang eller treffgrense, noe som
+    // gir ufullstendig guid-indeks før produksjon.
     const { features } = await layerView.queryFeatures();
     index = buildGuidIndex(features, config.guidField);
   }
-  await refreshIndex();
+  await buildInitialIndex();
 
   let highlightHandle = null;
 
