@@ -22,3 +22,16 @@ npm run dev
 ## Konvensjoner
 - Repoet skal ligge **utenfor OneDrive**. Synk mellom maskiner via Git-remote.
 - Hemmeligheter i `.env` (aldri committet). Se `.env.example`.
+
+## Frontend (ArcGIS-vert + StreamBIM)
+
+    npm install
+    cp .env.example .env   # juster ved behov
+    npm run dev
+
+Som standard kjører appen med mock StreamBIM-bro og et lokalt GeoJSON-lag
+(`public/mock-features.geojson`). Klikk en feature → mock-broen logger `open(guid)`
+og panelet glir inn. Sett `VITE_USE_MOCK_BRIDGE=false` + reelle StreamBIM-verdier
+når embed er whitelistet av Rendra, og `VITE_LAYER_*` for ekte feature layer.
+
+Tester: `npm test`.
