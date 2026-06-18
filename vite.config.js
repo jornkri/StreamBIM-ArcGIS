@@ -7,7 +7,6 @@ import { defineConfig } from 'vite';
 // (exportMode='none' for ESM-filer). Pluginen erstatter den siste
 // `module.exports = ...`-setningen med `export default ...`.
 function streambimEsmPlugin() {
-  const targetId = 'streambim-widget-api/src/index.js';
   return {
     name: 'streambim-esm',
     transform(code, id) {
@@ -27,6 +26,10 @@ function streambimEsmPlugin() {
         )
         // Avslutt: `  }\n);\n` → `})();\n`
         .replace(/^\s*\}\n\);\s*$/m, '})();\n');
+      // Fail-fast: hvis ingen regex traff, er kildeformatet endret — avbryt med klar feilmelding.
+      if (transformed === code) {
+        this.error(`[streambim-esm] klarte ikke transformere ${id} — endret kildeformat i streambim-widget-api?`);
+      }
       return { code: transformed, map: null };
     },
   };
