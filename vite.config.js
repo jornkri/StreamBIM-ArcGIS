@@ -17,18 +17,18 @@ function streambimEsmPlugin() {
       // Erstatt CJS-eksportmønsteret med en ESM default-eksport.
       // Mønsteret: !function(root, name, definition){ ... }(window, 'StreamBIM', function(){ ... })
       // Vi wrapper hele UMD-kroppen til å returnere verdien som default-eksport.
-      const transformed = code
-        // Erstatt UMD-wrapperen: `!function (root, name, definition) { if (typeof module != 'undefined' && module.exports) module.exports = definition() ...}(window, 'StreamBIM', function () {`
-        // med en enkel ESM default-eksport av definition()-returverdien.
-        .replace(
-          /^!function\s*\(root,\s*name,\s*definition\)\s*\{[\s\S]*?\}\(window,\s*'StreamBIM',\s*function\s*\(\)\s*\{/m,
-          'export default (function () {'
-        )
-        // Avslutt: `  }\n);\n` → `})();\n`
-        .replace(/^\s*\}\n\);\s*$/m, '})();\n');
-      // Fail-fast: hvis ingen regex traff, er kildeformatet endret — avbryt med klar feilmelding.
-      if (transformed === code) {
-        this.error(`[streambim-esm] klarte ikke transformere ${id} — endret kildeformat i streambim-widget-api?`);
+      // Regex 1: UMD-header → ESM default-eksport-åpning.
+      const afterHeader = code.replace(
+        /^!function\s*\(root,\s*name,\s*definition\)\s*\{[\s\S]*?\}\(window,\s*'StreamBIM',\s*function\s*\(\)\s*\{/m,
+        'export default (function () {'
+      );
+      if (afterHeader === code) {
+        this.error(`[streambim-esm] UMD-header-regexen traff ikke ${id} — endret kildeformat i streambim-widget-api?`);
+      }
+      // Regex 2: avslutter UMD-wrapperen.
+      const transformed = afterHeader.replace(/^\s*\}\n\);\s*$/m, '})();\n');
+      if (transformed === afterHeader) {
+        this.error(`[streambim-esm] avsluttende UMD-regex traff ikke ${id} — endret kildeformat i streambim-widget-api?`);
       }
       return { code: transformed, map: null };
     },
