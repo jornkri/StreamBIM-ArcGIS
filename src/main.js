@@ -47,4 +47,18 @@ map.onFeatureClick(async (guid) => {
   }
 });
 
+const closeBtn = document.getElementById('bimClose');
+closeBtn.addEventListener('click', async () => {
+  panel.classList.remove('open');
+  // Lukk bare via broen hvis den allerede er koblet — ikke tving frem ny tilkobling.
+  const b = bridgePromise ? await bridgePromise : null;
+  if (b) {
+    try {
+      await b.close();
+    } catch (err) {
+      console.error('[main] close feilet', err);
+    }
+  }
+});
+
 console.info('[main] ArcGIS-vert klar.', config.useMockBridge ? '(mock-bro)' : '(ekte bro)');

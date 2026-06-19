@@ -34,4 +34,9 @@ Som standard kjører appen med mock StreamBIM-bro og et lokalt GeoJSON-lag
 og panelet glir inn. Sett `VITE_USE_MOCK_BRIDGE=false` + reelle StreamBIM-verdier
 når embed er whitelistet av Rendra, og `VITE_LAYER_*` for ekte feature layer.
 
+Bakgrunnskartet er Geodata Online GeocacheKanvas (vector tiles) i EPSG:25833.
+MapView får CRS satt eksplisitt (`VITE_MAP_WKID`, standard 25833) for å unngå
+utilsiktet reprojisering til Web Mercator. GeoJSON-mocken er i WGS84 og
+reprojiseres automatisk til view-CRS. Overstyr basemap med `VITE_BASEMAP_URL`.
+
 Tester: `npm test`.

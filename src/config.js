@@ -8,6 +8,14 @@ export function loadConfig(env = import.meta.env) {
       kind: env.VITE_LAYER_KIND || 'geojson',
       url: env.VITE_LAYER_URL || '/mock-features.geojson',
     },
+    map: {
+      // Horisontal CRS for MapView. Standard 25833 (EUREF89 UTM33N) per CLAUDE.md.
+      wkid: Number(env.VITE_MAP_WKID) || 25833,
+      // Bakgrunnskart (vector tiles) fra Geodata Online — GeocacheKanvas er publisert i wkid 25833.
+      basemapUrl:
+        env.VITE_BASEMAP_URL ||
+        'https://vector.services.geodataonline.no/arcgis/rest/services/GeocacheVector/GeocacheKanvas/VectorTileServer',
+    },
     streambim: {
       projectId: env.VITE_STREAMBIM_PROJECT_ID || '',
       baseUrl: env.VITE_STREAMBIM_BASE_URL || 'https://app.streambim.com',

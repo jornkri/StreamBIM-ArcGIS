@@ -1,9 +1,11 @@
-// Bygger ArcGIS MapView og det GUID-taggede laget (mock GeoJSON eller ekte FeatureLayer).
-// Eksponerer klikk→guid og guid→marker-i-kart for toveis-koblingen.
 import ArcGISMap from '@arcgis/core/Map.js';
 import MapView from '@arcgis/core/views/MapView.js';
+import Basemap from '@arcgis/core/Basemap.js';
+import VectorTileLayer from '@arcgis/core/layers/VectorTileLayer.js';
 import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer.js';
 import FeatureLayer from '@arcgis/core/layers/FeatureLayer.js';
+import SpatialReference from '@arcgis/core/geometry/SpatialReference.js';
+import Point from '@arcgis/core/geometry/Point.js';
 import { buildGuidIndex, findFeatureByGuid } from './map/guidIndex.js';
 
 function createLayer(config) {
@@ -15,21 +17,25 @@ function createLayer(config) {
 
 export async function createMap(config) {
   const layer = createLayer(config);
-  const map = new ArcGISMap({ basemap: 'topo-vector', layers: [layer] });
+
+  // Bakgrunnskart fra Geodata Online (vector tiles). GeocacheKanvas er publisert i
+  // EPSG:25833 — samme CRS som settes eksplisitt på MapView under, så de matcher.
+  const basemap = new Basemap({
+    baseLayers: [new VectorTileLayer({ url: config.map.basemapUrl })],
+  });
+  const map = new ArcGISMap({ basemap, layers: [layer] });
 
   const view = new MapView({
     container: 'viewDiv',
     map,
-    center: [10.7522, 59.912],
+    // WGS84-senter; ArcGIS reprojiserer til view-CRS (mock-GeoJSON er også WGS84).
+    center: new Point({ longitude: 10.7522, latitude: 59.912 }),
     zoom: 16,
-    // Sett CRS eksplisitt for ekte prosjekt (EPSG:25832/25833):
-    // spatialReference: new SpatialReference({ wkid: 25832 }),
+    // CRS settes EKSPLISITT (standard 25833) for å unngå utilsiktet Web Mercator-drift.
+    spatialReference: new SpatialReference({ wkid: config.map.wkid }),
   });
-
   await view.when();
   const layerView = await view.whenLayerView(layer);
-
-  // Bygg guid→graphic-indeks når laget er ferdig lastet.
   let index = new Map();
   async function buildInitialIndex() {
     // ADVARSEL: For ekte FeatureLayer må queryFeatures() kalles med eksplisitt
@@ -40,9 +46,7 @@ export async function createMap(config) {
     index = buildGuidIndex(features, config.guidField);
   }
   await buildInitialIndex();
-
   let highlightHandle = null;
-
   return {
     view,
     layer,
