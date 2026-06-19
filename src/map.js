@@ -1,3 +1,5 @@
+// Bygger ArcGIS MapView og det GUID-taggede laget (mock GeoJSON eller ekte FeatureLayer).
+// Eksponerer klikk→guid og guid→marker-i-kart for toveis-koblingen.
 import ArcGISMap from '@arcgis/core/Map.js';
 import MapView from '@arcgis/core/views/MapView.js';
 import Basemap from '@arcgis/core/Basemap.js';
