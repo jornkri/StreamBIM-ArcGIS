@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "guid": "GUID-DOOR-001", "name": "Inngangsdør", "type": "IfcDoor" },
+      "geometry": { "type": "Point", "coordinates": [10.7522, 59.9120] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "guid": "GUID-WALL-002", "name": "Yttervegg nord", "type": "IfcWall" },
+      "geometry": { "type": "Point", "coordinates": [10.7531, 59.9126] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "guid": "GUID-SPACE-003", "name": "Rom 101", "type": "IfcSpace" },
+      "geometry": { "type": "Point", "coordinates": [10.7515, 59.9131] }
+    }
+  ]
+}

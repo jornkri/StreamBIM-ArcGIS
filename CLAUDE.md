@@ -108,14 +108,14 @@ ikke i run-time. Selve klikkâ†’kommando-flyten trenger bare GUID-en, ingen 
 - Hemmeligheter (API-nÃ¸kler, klient-ID-er, tokens) utenfor repo â€” bruk `.env` + `.gitignore`.
 
 ## Ã…pne spÃ¸rsmÃ¥l / beslutninger som gjenstÃ¥r
-- [ ] Inline-panel (`setExpanded`) eller eget vindu (`connectToWindow`) for 3D-visningen?
+- [x] Inline-panel (`setExpanded`) eller eget vindu (`connectToWindow`) for 3D-visningen? â€” **Inline-panel** (`connectToChild` + `setExpanded`) i v1.
 - [ ] Hvilke BIM-objekter skal eksponeres i kartet (alle / fotavtrykk / rom / systemer)?
 - [ ] Hvordan genereres og vedlikeholdes det GUID-taggede feature layer-et (ifcopenshell vs FME)?
-- [ ] Hvilket CRS per prosjekt (UTM32/33 vs NTM), og hÃ¥ndtering av flere modeller?
+- [x] Hvilket CRS per prosjekt (UTM32/33 vs NTM), og hÃ¥ndtering av flere modeller? â€” v1 lÃ¥st til **EPSG:25833** (env-overstyrbar via `VITE_MAP_WKID`); flere modeller/NTM gjenstÃ¥r.
 - [ ] Trenger vi OpenID Connect-auth / `setAuthToken`, og mot hvilken identity provider?
-- [ ] Hvilke Geodata Online-tjenester, og under hvilken lisens?
+- [x] Hvilke Geodata Online-tjenester, og under hvilken lisens? â€” v1 bruker **GeocacheKanvas** vector tiles (offentlig, ingen token, wkid 25833). Ãˆvrige fagdata/lisens gjenstÃ¥r.
 - [ ] Whitelisting av embed hos Rendra â€” hvem eier den dialogen?
-- [ ] Toveis kobling (StreamBIM-klikk â†’ marker feature i kartet) i v1, eller senere?
+- [x] Toveis kobling (StreamBIM-klikk â†’ marker feature i kartet) i v1, eller senere? â€” **levert i v1** (`pickedObject({guid})` â†’ `highlightFeatureByGuid`).
 
 ## Arbeidsform med Claude Code
 - Les denne fila ved start av hver Ã¸kt. Oppdater Â«Ã…pne spÃ¸rsmÃ¥lÂ» nÃ¥r beslutninger tas.
